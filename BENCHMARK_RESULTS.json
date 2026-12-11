@@ -1,0 +1,1201 @@
+{
+  "metadata": {
+    "generated_at_utc": "2026-12-11T14:09:08.407233+00:00",
+    "host_platform": "Windows-11-10.0.26320-SP0",
+    "python_version": "3.12.10",
+    "psycopg_version": "3.3.4",
+    "numpy_version": "2.4.3",
+    "config": {
+      "total_rows": 100000,
+      "dimensions": 384,
+      "n_topics": 32,
+      "noise_std": 0.05,
+      "n_tenants_total": 69,
+      "benchmark_selectivities_pct": [
+        0.5,
+        1.0,
+        2.0,
+        5.0,
+        10.0,
+        50.0
+      ],
+      "k": 10,
+      "queries_per_bucket": 100,
+      "warmup_per_bucket": 10,
+      "hnsw_m": 16,
+      "hnsw_ef_construction": 64,
+      "hnsw_ef_search_default": 40,
+      "hnsw_ef_search_high": 200,
+      "seed": 42
+    },
+    "database": {
+      "pg_version": "PostgreSQL 17.12 (Ubuntu 17.12-1.pgdg22.04+1) on x86_64-pc-linux-gnu, compiled by gcc (Ubuntu 11.4.0-1ubuntu1~22.04.3) 11.4.0, 64-bit",
+      "pgvector_version": "1.0.0",
+      "copy_load_seconds": 9.933,
+      "hnsw_index_build_seconds": 8.642,
+      "table_size_pretty": "157 MB",
+      "hnsw_index_size_pretty": "195 MB",
+      "table_size_bytes": 164102144,
+      "hnsw_index_size_bytes": 204808192,
+      "pg_settings_defaults": {
+        "effective_cache_size": "1048576 8kB",
+        "hnsw.ef_search": "40",
+        "hnsw.iterative_scan": "strict_order",
+        "hnsw.max_scan_tuples": "20000",
+        "hnsw.scan_mem_multiplier": "1",
+        "jit": "off",
+        "maintenance_work_mem": "2097152 kB",
+        "max_parallel_workers_per_gather": "4",
+        "random_page_cost": "1.1",
+        "shared_buffers": "262144 8kB",
+        "work_mem": "65536 kB"
+      }
+    },
+    "rls_verification": {
+      "role": "app_user",
+      "rolsuper": false,
+      "rolbypassrls": false,
+      "unset_tenant_visible_rows": 0,
+      "tenant_row_counts_verified": {
+        "1": 500,
+        "2": 1000,
+        "3": 2000,
+        "4": 5000,
+        "5": 10000,
+        "6": 50000
+      },
+      "numpy_ground_truth_exact_match": "10/10",
+      "rls_hnsw_index_scan_verified": true
+    }
+  },
+  "results": [
+    {
+      "tenant_id": 1,
+      "selectivity_pct": 0.5,
+      "tenant_rows": 500,
+      "expected_candidates_ef40": 0.2,
+      "modes": {
+        "exact_seqscan": {
+          "n_queries": 100,
+          "ef_search": null,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 11.545,
+            "p50": 11.505,
+            "p95": 12.834,
+            "p99": 13.44,
+            "min": 10.148,
+            "max": 13.781
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 1.0,
+            "p10": 1.0,
+            "p50": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=21761.86..21763.05 rows=10 width=24) (actual time=7.932..10.815 rows=10 loops=1)\n  Buffers: shared hit=20143\n  ->  Gather Merge  (cost=21761.86..21815.47 rows=453 width=24) (actual time=7.930..10.811 rows=10 loops=1)\n        Workers Planned: 3\n        Workers Launched: 3\n        Buffers: shared hit=20143\n        ->  Sort  (cost=20761.82..20762.20 rows=151 width=24) (actual time=5.345..5.347 rows=9 loops=4)\n              Sort Key: ((embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector))\n              Sort Method: top-N heapsort  Memory: 26kB\n              Buffers: shared hit=20143\n              Worker 0:  Sort Method: top-N heapsort  Memory: 25kB\n              Worker 1:  Sort Method: top-N heapsort  Memory: 26kB\n              Worker 2:  Sort Method: top-N heapsort  Memory: 26kB\n              ->  Parallel Seq Scan on documents  (cost=0.00..20758.56 rows=151 width=24) (actual time=0.023..5.285 rows=125 loops=4)\n                    Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n                    Rows Removed by Filter: 24875\n                    Buffers: shared hit=20032\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.080 ms\nExecution Time: 10.836 ms",
+            "planning_time_ms": 0.081,
+            "execution_time_ms": 10.587,
+            "actual_rows": 10,
+            "shared_hit_blocks": 80461,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 24875
+          }
+        },
+        "off_ef40": {
+          "n_queries": 100,
+          "ef_search": 40,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 1.852,
+            "p50": 1.837,
+            "p95": 2.157,
+            "p99": 2.72,
+            "min": 0.95,
+            "max": 3.098
+          },
+          "avg_returned_rows": 0.19,
+          "min_returned_rows": 0,
+          "starved_query_rate": 1.0,
+          "zero_result_rate": 0.81,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 0.019,
+            "p10": 0.0,
+            "p50": 0.0,
+            "min": 0.0,
+            "max": 0.1
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=194.21..1315.08 rows=10 width=24) (actual time=1.082..1.083 rows=0 loops=1)\n  Buffers: shared hit=1038\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=194.21..52538.64 rows=467 width=24) (actual time=1.081..1.081 rows=0 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 40\n        Buffers: shared hit=1038\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.087 ms\nExecution Time: 1.098 ms",
+            "planning_time_ms": 0.078,
+            "execution_time_ms": 1.07,
+            "actual_rows": 0,
+            "shared_hit_blocks": 2076,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 40
+          }
+        },
+        "off_ef200": {
+          "n_queries": 100,
+          "ef_search": 200,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 3.705,
+            "p50": 3.808,
+            "p95": 4.905,
+            "p99": 5.078,
+            "min": 2.53,
+            "max": 5.275
+          },
+          "avg_returned_rows": 1.03,
+          "min_returned_rows": 0,
+          "starved_query_rate": 1.0,
+          "zero_result_rate": 0.35,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 0.098,
+            "p10": 0.0,
+            "p50": 0.1,
+            "min": 0.0,
+            "max": 0.4
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=673.70..1784.30 rows=10 width=24) (actual time=2.279..2.353 rows=2 loops=1)\n  Buffers: shared hit=2691\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=673.70..52538.64 rows=467 width=24) (actual time=2.278..2.351 rows=2 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 198\n        Buffers: shared hit=2691\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.067 ms\nExecution Time: 2.366 ms",
+            "planning_time_ms": 0.08,
+            "execution_time_ms": 2.788,
+            "actual_rows": 2,
+            "shared_hit_blocks": 5382,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 198
+          }
+        },
+        "relaxed_order": {
+          "n_queries": 100,
+          "ef_search": 40,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 9.819,
+            "p50": 9.735,
+            "p95": 13.412,
+            "p99": 17.471,
+            "min": 5.189,
+            "max": 18.052
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.09,
+          "recall_at_k": {
+            "mean": 0.973,
+            "p10": 0.9,
+            "p50": 1.0,
+            "min": 0.3,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=194.21..1315.08 rows=10 width=24) (actual time=2.479..9.187 rows=10 loops=1)\n  Buffers: shared hit=6719\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=194.21..52538.64 rows=467 width=24) (actual time=2.476..9.181 rows=10 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 1646\n        Buffers: shared hit=6719\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.072 ms\nExecution Time: 9.208 ms",
+            "planning_time_ms": 0.074,
+            "execution_time_ms": 8.787,
+            "actual_rows": 10,
+            "shared_hit_blocks": 13438,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 1646
+          }
+        },
+        "strict_order": {
+          "n_queries": 100,
+          "ef_search": 40,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 11.075,
+            "p50": 10.314,
+            "p95": 15.962,
+            "p99": 32.461,
+            "min": 5.722,
+            "max": 33.999
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 0.928,
+            "p10": 0.8,
+            "p50": 1.0,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=194.21..1315.08 rows=10 width=24) (actual time=2.064..7.697 rows=10 loops=1)\n  Buffers: shared hit=6675\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=194.21..52538.64 rows=467 width=24) (actual time=2.063..7.693 rows=10 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 1602\n        Buffers: shared hit=6675\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.061 ms\nExecution Time: 7.713 ms",
+            "planning_time_ms": 0.075,
+            "execution_time_ms": 7.829,
+            "actual_rows": 10,
+            "shared_hit_blocks": 13350,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 1602
+          }
+        },
+        "relaxed_cte_rerank_20": {
+          "oversample_limit": 20,
+          "recall_at_k_mean": 0.989,
+          "order_inversion_rate": 0.0,
+          "latency_ms": {
+            "mean": 24.849,
+            "p50": 22.677,
+            "p95": 43.835
+          }
+        }
+      }
+    },
+    {
+      "tenant_id": 2,
+      "selectivity_pct": 1.0,
+      "tenant_rows": 1000,
+      "expected_candidates_ef40": 0.4,
+      "modes": {
+        "exact_seqscan": {
+          "n_queries": 100,
+          "ef_search": null,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 11.329,
+            "p50": 11.215,
+            "p95": 12.659,
+            "p99": 13.543,
+            "min": 10.285,
+            "max": 14.216
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 1.0,
+            "p10": 1.0,
+            "p50": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=21767.13..21768.32 rows=10 width=24) (actual time=8.252..10.988 rows=10 loops=1)\n  Buffers: shared hit=20143\n  ->  Gather Merge  (cost=21767.13..21891.03 rows=1047 width=24) (actual time=8.250..10.984 rows=10 loops=1)\n        Workers Planned: 3\n        Workers Launched: 3\n        Buffers: shared hit=20143\n        ->  Sort  (cost=20767.09..20767.97 rows=349 width=24) (actual time=5.528..5.529 rows=10 loops=4)\n              Sort Key: ((embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector))\n              Sort Method: top-N heapsort  Memory: 26kB\n              Buffers: shared hit=20143\n              Worker 0:  Sort Method: top-N heapsort  Memory: 26kB\n              Worker 1:  Sort Method: top-N heapsort  Memory: 26kB\n              Worker 2:  Sort Method: top-N heapsort  Memory: 26kB\n              ->  Parallel Seq Scan on documents  (cost=0.00..20759.55 rows=349 width=24) (actual time=0.025..5.455 rows=250 loops=4)\n                    Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n                    Rows Removed by Filter: 24750\n                    Buffers: shared hit=20032\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.078 ms\nExecution Time: 11.012 ms",
+            "planning_time_ms": 0.106,
+            "execution_time_ms": 12.669,
+            "actual_rows": 10,
+            "shared_hit_blocks": 80461,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 24750
+          }
+        },
+        "off_ef40": {
+          "n_queries": 100,
+          "ef_search": 40,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 2.173,
+            "p50": 2.141,
+            "p95": 2.8,
+            "p99": 3.22,
+            "min": 1.135,
+            "max": 3.27
+          },
+          "avg_returned_rows": 0.27,
+          "min_returned_rows": 0,
+          "starved_query_rate": 1.0,
+          "zero_result_rate": 0.75,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 0.027,
+            "p10": 0.0,
+            "p50": 0.0,
+            "min": 0.0,
+            "max": 0.2
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=194.21..677.57 rows=10 width=24) (actual time=1.391..1.433 rows=1 loops=1)\n  Buffers: shared hit=1038\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=194.21..52541.72 rows=1083 width=24) (actual time=1.390..1.431 rows=1 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 39\n        Buffers: shared hit=1038\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.083 ms\nExecution Time: 1.449 ms",
+            "planning_time_ms": 0.071,
+            "execution_time_ms": 0.969,
+            "actual_rows": 1,
+            "shared_hit_blocks": 2076,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 39
+          }
+        },
+        "off_ef200": {
+          "n_queries": 100,
+          "ef_search": 200,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 3.554,
+            "p50": 3.523,
+            "p95": 4.353,
+            "p99": 4.622,
+            "min": 2.681,
+            "max": 5.063
+          },
+          "avg_returned_rows": 1.52,
+          "min_returned_rows": 0,
+          "starved_query_rate": 1.0,
+          "zero_result_rate": 0.2,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 0.149,
+            "p10": 0.0,
+            "p50": 0.1,
+            "min": 0.0,
+            "max": 0.6
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=673.70..1152.63 rows=10 width=24) (actual time=2.343..2.550 rows=4 loops=1)\n  Buffers: shared hit=2691\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=673.70..52541.72 rows=1083 width=24) (actual time=2.342..2.548 rows=4 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 196\n        Buffers: shared hit=2691\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.099 ms\nExecution Time: 2.565 ms",
+            "planning_time_ms": 0.064,
+            "execution_time_ms": 2.592,
+            "actual_rows": 4,
+            "shared_hit_blocks": 5382,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 196
+          }
+        },
+        "relaxed_order": {
+          "n_queries": 100,
+          "ef_search": 40,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 8.743,
+            "p50": 8.808,
+            "p95": 12.108,
+            "p99": 13.555,
+            "min": 4.856,
+            "max": 15.228
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.25,
+          "recall_at_k": {
+            "mean": 0.964,
+            "p10": 0.9,
+            "p50": 1.0,
+            "min": 0.1,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=194.21..677.57 rows=10 width=24) (actual time=2.192..9.933 rows=10 loops=1)\n  Buffers: shared hit=4793\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=194.21..52541.72 rows=1083 width=24) (actual time=2.189..9.924 rows=10 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 782\n        Buffers: shared hit=4793\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.151 ms\nExecution Time: 9.971 ms",
+            "planning_time_ms": 0.142,
+            "execution_time_ms": 8.492,
+            "actual_rows": 10,
+            "shared_hit_blocks": 9586,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 782
+          }
+        },
+        "strict_order": {
+          "n_queries": 100,
+          "ef_search": 40,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 8.673,
+            "p50": 7.57,
+            "p95": 15.112,
+            "p99": 32.588,
+            "min": 4.321,
+            "max": 34.24
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 0.903,
+            "p10": 0.8,
+            "p50": 0.9,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=194.21..677.57 rows=10 width=24) (actual time=1.247..5.812 rows=10 loops=1)\n  Buffers: shared hit=4752\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=194.21..52541.72 rows=1083 width=24) (actual time=1.245..5.807 rows=10 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 741\n        Buffers: shared hit=4752\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.079 ms\nExecution Time: 5.830 ms",
+            "planning_time_ms": 0.073,
+            "execution_time_ms": 6.196,
+            "actual_rows": 10,
+            "shared_hit_blocks": 9504,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 741
+          }
+        },
+        "relaxed_cte_rerank_20": {
+          "oversample_limit": 20,
+          "recall_at_k_mean": 0.972,
+          "order_inversion_rate": 0.0,
+          "latency_ms": {
+            "mean": 11.734,
+            "p50": 11.66,
+            "p95": 14.815
+          }
+        }
+      }
+    },
+    {
+      "tenant_id": 3,
+      "selectivity_pct": 2.0,
+      "tenant_rows": 2000,
+      "expected_candidates_ef40": 0.8,
+      "modes": {
+        "exact_seqscan": {
+          "n_queries": 100,
+          "ef_search": null,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 11.831,
+            "p50": 11.452,
+            "p95": 13.648,
+            "p99": 15.085,
+            "min": 10.546,
+            "max": 15.114
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 1.0,
+            "p10": 1.0,
+            "p50": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=21774.66..21775.85 rows=10 width=24) (actual time=9.622..12.313 rows=10 loops=1)\n  Buffers: shared hit=20143\n  ->  Gather Merge  (cost=21774.66..21999.02 rows=1896 width=24) (actual time=9.620..12.307 rows=10 loops=1)\n        Workers Planned: 3\n        Workers Launched: 3\n        Buffers: shared hit=20143\n        ->  Sort  (cost=20774.62..20776.20 rows=632 width=24) (actual time=6.553..6.572 rows=8 loops=4)\n              Sort Key: ((embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector))\n              Sort Method: top-N heapsort  Memory: 26kB\n              Buffers: shared hit=20143\n              Worker 0:  Sort Method: top-N heapsort  Memory: 26kB\n              Worker 1:  Sort Method: top-N heapsort  Memory: 26kB\n              Worker 2:  Sort Method: top-N heapsort  Memory: 26kB\n              ->  Parallel Seq Scan on documents  (cost=0.00..20760.97 rows=632 width=24) (actual time=0.023..6.438 rows=500 loops=4)\n                    Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n                    Rows Removed by Filter: 24500\n                    Buffers: shared hit=20032\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.088 ms\nExecution Time: 12.337 ms",
+            "planning_time_ms": 0.084,
+            "execution_time_ms": 11.95,
+            "actual_rows": 10,
+            "shared_hit_blocks": 80461,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 24500
+          }
+        },
+        "off_ef40": {
+          "n_queries": 100,
+          "ef_search": 40,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 1.826,
+            "p50": 1.781,
+            "p95": 2.454,
+            "p99": 2.746,
+            "min": 1.23,
+            "max": 2.75
+          },
+          "avg_returned_rows": 0.78,
+          "min_returned_rows": 0,
+          "starved_query_rate": 1.0,
+          "zero_result_rate": 0.46,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 0.078,
+            "p10": 0.0,
+            "p50": 0.1,
+            "min": 0.0,
+            "max": 0.3
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=194.21..461.31 rows=10 width=24) (actual time=0.965..0.986 rows=1 loops=1)\n  Buffers: shared hit=1038\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=194.21..52546.10 rows=1960 width=24) (actual time=0.964..0.984 rows=1 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 39\n        Buffers: shared hit=1038\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.071 ms\nExecution Time: 0.999 ms",
+            "planning_time_ms": 0.055,
+            "execution_time_ms": 0.952,
+            "actual_rows": 1,
+            "shared_hit_blocks": 2076,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 39
+          }
+        },
+        "off_ef200": {
+          "n_queries": 100,
+          "ef_search": 200,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 3.323,
+            "p50": 3.304,
+            "p95": 3.941,
+            "p99": 4.26,
+            "min": 2.462,
+            "max": 4.924
+          },
+          "avg_returned_rows": 3.96,
+          "min_returned_rows": 0,
+          "starved_query_rate": 0.98,
+          "zero_result_rate": 0.01,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 0.391,
+            "p10": 0.19,
+            "p50": 0.4,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=673.70..938.36 rows=10 width=24) (actual time=3.253..3.499 rows=6 loops=1)\n  Buffers: shared hit=2691\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=673.70..52546.10 rows=1960 width=24) (actual time=3.251..3.496 rows=6 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 194\n        Buffers: shared hit=2691\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.096 ms\nExecution Time: 3.517 ms",
+            "planning_time_ms": 0.089,
+            "execution_time_ms": 2.57,
+            "actual_rows": 6,
+            "shared_hit_blocks": 5382,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 194
+          }
+        },
+        "relaxed_order": {
+          "n_queries": 100,
+          "ef_search": 40,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 6.434,
+            "p50": 6.311,
+            "p95": 8.854,
+            "p99": 9.694,
+            "min": 3.7,
+            "max": 9.732
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.35,
+          "recall_at_k": {
+            "mean": 0.968,
+            "p10": 0.9,
+            "p50": 1.0,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=194.21..461.31 rows=10 width=24) (actual time=1.628..6.045 rows=10 loops=1)\n  Buffers: shared hit=3744\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=194.21..52546.10 rows=1960 width=24) (actual time=1.627..6.038 rows=10 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 410\n        Buffers: shared hit=3744\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.088 ms\nExecution Time: 6.069 ms",
+            "planning_time_ms": 0.1,
+            "execution_time_ms": 5.164,
+            "actual_rows": 10,
+            "shared_hit_blocks": 7488,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 410
+          }
+        },
+        "strict_order": {
+          "n_queries": 100,
+          "ef_search": 40,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 6.616,
+            "p50": 5.95,
+            "p95": 8.535,
+            "p99": 31.741,
+            "min": 3.698,
+            "max": 33.416
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 0.88,
+            "p10": 0.8,
+            "p50": 0.9,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=194.21..461.31 rows=10 width=24) (actual time=1.122..4.986 rows=10 loops=1)\n  Buffers: shared hit=4427\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=194.21..52546.10 rows=1960 width=24) (actual time=1.120..4.982 rows=10 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 608\n        Buffers: shared hit=4427\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.077 ms\nExecution Time: 5.034 ms",
+            "planning_time_ms": 0.069,
+            "execution_time_ms": 5.308,
+            "actual_rows": 10,
+            "shared_hit_blocks": 8854,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 608
+          }
+        },
+        "relaxed_cte_rerank_20": {
+          "oversample_limit": 20,
+          "recall_at_k_mean": 0.983,
+          "order_inversion_rate": 0.0,
+          "latency_ms": {
+            "mean": 7.993,
+            "p50": 7.89,
+            "p95": 10.077
+          }
+        }
+      }
+    },
+    {
+      "tenant_id": 4,
+      "selectivity_pct": 5.0,
+      "tenant_rows": 5000,
+      "expected_candidates_ef40": 2.0,
+      "modes": {
+        "exact_seqscan": {
+          "n_queries": 100,
+          "ef_search": null,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 15.588,
+            "p50": 14.264,
+            "p95": 22.161,
+            "p99": 36.361,
+            "min": 12.067,
+            "max": 37.249
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 1.0,
+            "p10": 1.0,
+            "p50": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=21800.90..21802.08 rows=10 width=24) (actual time=13.905..18.066 rows=10 loops=1)\n  Buffers: shared hit=20143\n  ->  Gather Merge  (cost=21800.90..22375.29 rows=4854 width=24) (actual time=13.903..18.059 rows=10 loops=1)\n        Workers Planned: 3\n        Workers Launched: 3\n        Buffers: shared hit=20143\n        ->  Sort  (cost=20800.86..20804.91 rows=1618 width=24) (actual time=9.723..9.725 rows=8 loops=4)\n              Sort Key: ((embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector))\n              Sort Method: top-N heapsort  Memory: 25kB\n              Buffers: shared hit=20143\n              Worker 0:  Sort Method: top-N heapsort  Memory: 26kB\n              Worker 1:  Sort Method: top-N heapsort  Memory: 26kB\n              Worker 2:  Sort Method: top-N heapsort  Memory: 25kB\n              ->  Parallel Seq Scan on documents  (cost=0.00..20765.90 rows=1618 width=24) (actual time=0.026..9.492 rows=1250 loops=4)\n                    Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n                    Rows Removed by Filter: 23750\n                    Buffers: shared hit=20032\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.082 ms\nExecution Time: 18.091 ms",
+            "planning_time_ms": 0.098,
+            "execution_time_ms": 17.226,
+            "actual_rows": 10,
+            "shared_hit_blocks": 80461,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 23750
+          }
+        },
+        "off_ef40": {
+          "n_queries": 100,
+          "ef_search": 40,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 2.462,
+            "p50": 2.442,
+            "p95": 3.008,
+            "p99": 3.283,
+            "min": 1.405,
+            "max": 3.388
+          },
+          "avg_returned_rows": 1.95,
+          "min_returned_rows": 0,
+          "starved_query_rate": 1.0,
+          "zero_result_rate": 0.14,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 0.184,
+            "p10": 0.0,
+            "p50": 0.2,
+            "min": 0.0,
+            "max": 0.5
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=194.21..298.59 rows=10 width=24) (actual time=1.344..1.436 rows=3 loops=1)\n  Buffers: shared hit=1038\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=194.21..52561.39 rows=5017 width=24) (actual time=1.342..1.433 rows=3 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 37\n        Buffers: shared hit=1038\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.079 ms\nExecution Time: 1.455 ms",
+            "planning_time_ms": 0.083,
+            "execution_time_ms": 1.172,
+            "actual_rows": 3,
+            "shared_hit_blocks": 2076,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 37
+          }
+        },
+        "off_ef200": {
+          "n_queries": 100,
+          "ef_search": 200,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 3.302,
+            "p50": 3.226,
+            "p95": 3.867,
+            "p99": 4.087,
+            "min": 2.648,
+            "max": 4.964
+          },
+          "avg_returned_rows": 8.58,
+          "min_returned_rows": 3,
+          "starved_query_rate": 0.52,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 0.814,
+            "p10": 0.6,
+            "p50": 0.9,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=673.70..777.13 rows=10 width=24) (actual time=2.282..2.438 rows=10 loops=1)\n  Buffers: shared hit=2618\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=673.70..52561.39 rows=5017 width=24) (actual time=2.281..2.435 rows=10 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 117\n        Buffers: shared hit=2618\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.069 ms\nExecution Time: 2.453 ms",
+            "planning_time_ms": 0.06,
+            "execution_time_ms": 2.503,
+            "actual_rows": 10,
+            "shared_hit_blocks": 5236,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 117
+          }
+        },
+        "relaxed_order": {
+          "n_queries": 100,
+          "ef_search": 40,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 3.697,
+            "p50": 3.626,
+            "p95": 4.687,
+            "p99": 5.498,
+            "min": 2.474,
+            "max": 6.172
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.55,
+          "recall_at_k": {
+            "mean": 0.924,
+            "p10": 0.8,
+            "p50": 1.0,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=194.21..298.59 rows=10 width=24) (actual time=1.665..4.628 rows=10 loops=1)\n  Buffers: shared hit=2398\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=194.21..52561.39 rows=5017 width=24) (actual time=1.663..4.622 rows=10 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 116\n        Buffers: shared hit=2398\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.121 ms\nExecution Time: 4.652 ms",
+            "planning_time_ms": 0.116,
+            "execution_time_ms": 3.498,
+            "actual_rows": 10,
+            "shared_hit_blocks": 4796,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 116
+          }
+        },
+        "strict_order": {
+          "n_queries": 100,
+          "ef_search": 40,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 4.605,
+            "p50": 4.278,
+            "p95": 5.568,
+            "p99": 6.312,
+            "min": 2.929,
+            "max": 34.487
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 0.803,
+            "p10": 0.7,
+            "p50": 0.8,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=194.21..298.59 rows=10 width=24) (actual time=0.973..2.973 rows=10 loops=1)\n  Buffers: shared hit=2655\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=194.21..52561.39 rows=5017 width=24) (actual time=0.972..2.971 rows=10 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 152\n        Buffers: shared hit=2655\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.078 ms\nExecution Time: 2.990 ms",
+            "planning_time_ms": 0.07,
+            "execution_time_ms": 2.987,
+            "actual_rows": 10,
+            "shared_hit_blocks": 5310,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 152
+          }
+        },
+        "relaxed_cte_rerank_20": {
+          "oversample_limit": 20,
+          "recall_at_k_mean": 0.962,
+          "order_inversion_rate": 0.0,
+          "latency_ms": {
+            "mean": 4.498,
+            "p50": 4.489,
+            "p95": 5.32
+          }
+        }
+      }
+    },
+    {
+      "tenant_id": 5,
+      "selectivity_pct": 10.0,
+      "tenant_rows": 10000,
+      "expected_candidates_ef40": 4.0,
+      "modes": {
+        "exact_seqscan": {
+          "n_queries": 100,
+          "ef_search": null,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 12.644,
+            "p50": 12.504,
+            "p95": 14.111,
+            "p99": 14.965,
+            "min": 10.916,
+            "max": 15.249
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 1.0,
+            "p10": 1.0,
+            "p50": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=21843.18..21844.37 rows=10 width=24) (actual time=8.869..11.461 rows=10 loops=1)\n  Buffers: shared hit=20143\n  ->  Gather Merge  (cost=21843.18..22981.67 rows=9621 width=24) (actual time=8.867..11.457 rows=10 loops=1)\n        Workers Planned: 3\n        Workers Launched: 3\n        Buffers: shared hit=20143\n        ->  Sort  (cost=20843.14..20851.16 rows=3207 width=24) (actual time=6.635..6.637 rows=8 loops=4)\n              Sort Key: ((embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector))\n              Sort Method: top-N heapsort  Memory: 26kB\n              Buffers: shared hit=20143\n              Worker 0:  Sort Method: top-N heapsort  Memory: 26kB\n              Worker 1:  Sort Method: top-N heapsort  Memory: 26kB\n              Worker 2:  Sort Method: top-N heapsort  Memory: 26kB\n              ->  Parallel Seq Scan on documents  (cost=0.00..20773.84 rows=3207 width=24) (actual time=0.013..6.388 rows=2500 loops=4)\n                    Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n                    Rows Removed by Filter: 22500\n                    Buffers: shared hit=20032\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.085 ms\nExecution Time: 11.480 ms",
+            "planning_time_ms": 0.069,
+            "execution_time_ms": 12.14,
+            "actual_rows": 10,
+            "shared_hit_blocks": 80461,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 22500
+          }
+        },
+        "off_ef40": {
+          "n_queries": 100,
+          "ef_search": 40,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 1.443,
+            "p50": 1.424,
+            "p95": 1.761,
+            "p99": 1.877,
+            "min": 0.935,
+            "max": 1.915
+          },
+          "avg_returned_rows": 3.96,
+          "min_returned_rows": 0,
+          "starved_query_rate": 1.0,
+          "zero_result_rate": 0.02,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 0.389,
+            "p10": 0.2,
+            "p50": 0.4,
+            "min": 0.0,
+            "max": 0.9
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=194.21..246.91 rows=10 width=24) (actual time=1.075..1.110 rows=6 loops=1)\n  Buffers: shared hit=1038\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=194.21..52586.01 rows=9943 width=24) (actual time=1.074..1.109 rows=6 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 34\n        Buffers: shared hit=1038\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.041 ms\nExecution Time: 1.120 ms",
+            "planning_time_ms": 0.063,
+            "execution_time_ms": 1.275,
+            "actual_rows": 6,
+            "shared_hit_blocks": 2076,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 34
+          }
+        },
+        "off_ef200": {
+          "n_queries": 100,
+          "ef_search": 200,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 3.974,
+            "p50": 3.915,
+            "p95": 5.407,
+            "p99": 6.069,
+            "min": 2.621,
+            "max": 6.539
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 0.94,
+            "p10": 0.9,
+            "p50": 1.0,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=673.70..725.91 rows=10 width=24) (actual time=2.438..2.501 rows=10 loops=1)\n  Buffers: shared hit=2553\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=673.70..52586.01 rows=9943 width=24) (actual time=2.437..2.499 rows=10 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 52\n        Buffers: shared hit=2553\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.069 ms\nExecution Time: 2.517 ms",
+            "planning_time_ms": 0.063,
+            "execution_time_ms": 2.446,
+            "actual_rows": 10,
+            "shared_hit_blocks": 5106,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 52
+          }
+        },
+        "relaxed_order": {
+          "n_queries": 100,
+          "ef_search": 40,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 3.446,
+            "p50": 3.408,
+            "p95": 4.557,
+            "p99": 5.085,
+            "min": 1.218,
+            "max": 5.343
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.67,
+          "recall_at_k": {
+            "mean": 0.894,
+            "p10": 0.8,
+            "p50": 0.9,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=194.21..246.91 rows=10 width=24) (actual time=1.120..1.956 rows=10 loops=1)\n  Buffers: shared hit=1631\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=194.21..52586.01 rows=9943 width=24) (actual time=1.118..1.953 rows=10 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 46\n        Buffers: shared hit=1631\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.075 ms\nExecution Time: 1.973 ms",
+            "planning_time_ms": 0.078,
+            "execution_time_ms": 1.799,
+            "actual_rows": 10,
+            "shared_hit_blocks": 3262,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 46
+          }
+        },
+        "strict_order": {
+          "n_queries": 100,
+          "ef_search": 40,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 3.217,
+            "p50": 2.833,
+            "p95": 4.696,
+            "p99": 5.723,
+            "min": 1.343,
+            "max": 27.268
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 0.759,
+            "p10": 0.59,
+            "p50": 0.8,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=194.21..246.91 rows=10 width=24) (actual time=1.158..1.862 rows=10 loops=1)\n  Buffers: shared hit=1644\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=194.21..52586.01 rows=9943 width=24) (actual time=1.157..1.860 rows=10 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 59\n        Buffers: shared hit=1644\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.090 ms\nExecution Time: 1.877 ms",
+            "planning_time_ms": 0.057,
+            "execution_time_ms": 1.474,
+            "actual_rows": 10,
+            "shared_hit_blocks": 3288,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 59
+          }
+        },
+        "relaxed_cte_rerank_20": {
+          "oversample_limit": 20,
+          "recall_at_k_mean": 0.945,
+          "order_inversion_rate": 0.0,
+          "latency_ms": {
+            "mean": 3.171,
+            "p50": 3.17,
+            "p95": 3.622
+          }
+        }
+      }
+    },
+    {
+      "tenant_id": 6,
+      "selectivity_pct": 50.0,
+      "tenant_rows": 50000,
+      "expected_candidates_ef40": 20.0,
+      "modes": {
+        "exact_seqscan": {
+          "n_queries": 100,
+          "ef_search": null,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 17.534,
+            "p50": 16.566,
+            "p95": 23.832,
+            "p99": 25.616,
+            "min": 14.405,
+            "max": 28.086
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 1.0,
+            "p10": 1.0,
+            "p50": 1.0,
+            "min": 1.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=22186.61..22187.79 rows=10 width=24) (actual time=13.555..16.225 rows=10 loops=1)\n  Buffers: shared hit=20143\n  ->  Gather Merge  (cost=22186.61..27906.72 rows=48339 width=24) (actual time=13.552..16.221 rows=10 loops=1)\n        Workers Planned: 3\n        Workers Launched: 3\n        Buffers: shared hit=20143\n        ->  Sort  (cost=21186.57..21226.85 rows=16113 width=24) (actual time=10.720..10.722 rows=8 loops=4)\n              Sort Key: ((embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector))\n              Sort Method: top-N heapsort  Memory: 26kB\n              Buffers: shared hit=20143\n              Worker 0:  Sort Method: top-N heapsort  Memory: 26kB\n              Worker 1:  Sort Method: top-N heapsort  Memory: 26kB\n              Worker 2:  Sort Method: top-N heapsort  Memory: 26kB\n              ->  Parallel Seq Scan on documents  (cost=0.00..20838.37 rows=16113 width=24) (actual time=0.017..9.809 rows=12500 loops=4)\n                    Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n                    Rows Removed by Filter: 12500\n                    Buffers: shared hit=20032\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.078 ms\nExecution Time: 16.246 ms",
+            "planning_time_ms": 0.075,
+            "execution_time_ms": 15.952,
+            "actual_rows": 10,
+            "shared_hit_blocks": 80461,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 12500
+          }
+        },
+        "off_ef40": {
+          "n_queries": 100,
+          "ef_search": 40,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 1.545,
+            "p50": 1.524,
+            "p95": 1.922,
+            "p99": 2.192,
+            "min": 0.991,
+            "max": 2.317
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 0.729,
+            "p10": 0.5,
+            "p50": 0.7,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=194.21..204.74 rows=10 width=24) (actual time=1.584..1.620 rows=10 loops=1)\n  Buffers: shared hit=1028\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=194.21..52786.05 rows=49950 width=24) (actual time=1.582..1.617 rows=10 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 20\n        Buffers: shared hit=1028\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.116 ms\nExecution Time: 1.644 ms",
+            "planning_time_ms": 0.068,
+            "execution_time_ms": 1.178,
+            "actual_rows": 10,
+            "shared_hit_blocks": 2056,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 20
+          }
+        },
+        "off_ef200": {
+          "n_queries": 100,
+          "ef_search": 200,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 3.491,
+            "p50": 3.394,
+            "p95": 4.076,
+            "p99": 4.642,
+            "min": 2.779,
+            "max": 5.149
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 0.944,
+            "p10": 0.9,
+            "p50": 1.0,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=673.70..684.14 rows=10 width=24) (actual time=3.104..3.142 rows=10 loops=1)\n  Buffers: shared hit=2526\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=673.70..52786.05 rows=49950 width=24) (actual time=3.103..3.139 rows=10 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 25\n        Buffers: shared hit=2526\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.105 ms\nExecution Time: 3.162 ms",
+            "planning_time_ms": 0.083,
+            "execution_time_ms": 4.842,
+            "actual_rows": 10,
+            "shared_hit_blocks": 5052,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 25
+          }
+        },
+        "relaxed_order": {
+          "n_queries": 100,
+          "ef_search": 40,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 1.619,
+            "p50": 1.57,
+            "p95": 2.179,
+            "p99": 2.324,
+            "min": 1.215,
+            "max": 2.388
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 0.729,
+            "p10": 0.5,
+            "p50": 0.7,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=194.21..204.74 rows=10 width=24) (actual time=0.956..0.987 rows=10 loops=1)\n  Buffers: shared hit=1028\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=194.21..52786.05 rows=49950 width=24) (actual time=0.955..0.986 rows=10 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 20\n        Buffers: shared hit=1028\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.054 ms\nExecution Time: 0.999 ms",
+            "planning_time_ms": 0.051,
+            "execution_time_ms": 0.791,
+            "actual_rows": 10,
+            "shared_hit_blocks": 2056,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 20
+          }
+        },
+        "strict_order": {
+          "n_queries": 100,
+          "ef_search": 40,
+          "max_scan_tuples": null,
+          "latency_ms": {
+            "mean": 1.381,
+            "p50": 1.367,
+            "p95": 1.588,
+            "p99": 1.66,
+            "min": 0.78,
+            "max": 1.7
+          },
+          "avg_returned_rows": 10.0,
+          "min_returned_rows": 10,
+          "starved_query_rate": 0.0,
+          "zero_result_rate": 0.0,
+          "order_inversion_rate": 0.0,
+          "recall_at_k": {
+            "mean": 0.729,
+            "p10": 0.5,
+            "p50": 0.7,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "explain_sample": {
+            "text": "Limit  (cost=194.21..204.74 rows=10 width=24) (actual time=0.854..0.880 rows=10 loops=1)\n  Buffers: shared hit=1028\n  ->  Index Scan using idx_documents_embedding_hnsw on documents  (cost=194.21..52786.05 rows=49950 width=24) (actual time=0.854..0.878 rows=10 loops=1)\n        Order By: (embedding <=> '[0.002994,-0.00997,0.020803,...,0.013238,0.06305 /* 384d */]'::vector)\n        Filter: (tenant_id = (NULLIF(current_setting('app.tenant_id'::text, true), ''::text))::integer)\n        Rows Removed by Filter: 20\n        Buffers: shared hit=1028\nPlanning:\n  Buffers: shared hit=1\nPlanning Time: 0.050 ms\nExecution Time: 0.890 ms",
+            "planning_time_ms": 0.043,
+            "execution_time_ms": 0.824,
+            "actual_rows": 10,
+            "shared_hit_blocks": 2056,
+            "shared_read_blocks": 0,
+            "rows_removed_by_filter": 20
+          }
+        },
+        "relaxed_cte_rerank_20": {
+          "oversample_limit": 20,
+          "recall_at_k_mean": 0.797,
+          "order_inversion_rate": 0.0,
+          "latency_ms": {
+            "mean": 1.909,
+            "p50": 1.883,
+            "p95": 2.653
+          }
+        }
+      }
+    }
+  ]
+}

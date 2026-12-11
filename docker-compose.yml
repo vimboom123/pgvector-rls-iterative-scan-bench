@@ -1,0 +1,32 @@
+services:
+  postgres:
+    image: pgvector/pgvector:pg17
+    container_name: pgvector-rls-bench
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: bench_password
+      POSTGRES_DB: pgvec_rls_bench
+    ports:
+      - "127.0.0.1:55432:5432"
+    command:
+      - "postgres"
+      - "-c"
+      - "shared_buffers=2GB"
+      - "-c"
+      - "effective_cache_size=8GB"
+      - "-c"
+      - "maintenance_work_mem=2GB"
+      - "-c"
+      - "work_mem=64MB"
+      - "-c"
+      - "max_parallel_maintenance_workers=8"
+      - "-c"
+      - "random_page_cost=1.1"
+      - "-c"
+      - "jit=off"
+    shm_size: 2gb
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d pgvec_rls_bench"]
+      interval: 2s
+      timeout: 3s
+      retries: 20

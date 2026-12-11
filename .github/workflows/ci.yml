@@ -1,0 +1,46 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  pgvector-rls-smoke:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: bench_password
+          POSTGRES_DB: postgres
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U postgres"
+          --health-interval=5s
+          --health-timeout=5s
+          --health-retries=10
+
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+      - name: Syntax check
+        run: python -m py_compile bench.py plot_results.py
+      - name: Run live PostgreSQL 17 + pgvector RLS smoke benchmark
+        run: |
+          python bench.py \
+            --admin-dsn "postgresql://postgres:bench_password@127.0.0.1:5432/postgres" \
+            --dbname pgvec_rls_ci \
+            --rows 4000 \
+            --dim 64 \
+            --queries 15 \
+            --warmup 3 \
+            --output /tmp/ci_bench.json \
+            --explain-output /tmp/ci_explain.txt
+          python -c "import json; d=json.load(open('/tmp/ci_bench.json')); print('BUCKETS:', len(d.get('buckets', d)))"

@@ -35,7 +35,7 @@ jobs:
       - name: Run live PostgreSQL 17 + pgvector RLS smoke benchmark
         run: |
           python bench.py \
-            --admin-dsn "postgresql://postgres:bench_password@127.0.0.1:5432/postgres" \
+            --admin-dsn "host=127.0.0.1 port=5432 user=postgres password=bench_password dbname=postgres" \
             --dbname pgvec_rls_ci \
             --rows 4000 \
             --dim 64 \

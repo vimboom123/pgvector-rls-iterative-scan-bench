@@ -37,10 +37,10 @@ jobs:
           python bench.py \
             --admin-dsn "host=127.0.0.1 port=5432 user=postgres password=bench_password dbname=postgres" \
             --dbname pgvec_rls_ci \
-            --rows 4000 \
-            --dim 64 \
-            --queries 15 \
-            --warmup 3 \
+            --rows 20000 \
+            --dim 128 \
+            --queries 10 \
+            --warmup 2 \
             --output /tmp/ci_bench.json \
             --explain-output /tmp/ci_explain.txt
           python -c "import json; d=json.load(open('/tmp/ci_bench.json')); print('BUCKETS:', len(d.get('buckets', d)))"
